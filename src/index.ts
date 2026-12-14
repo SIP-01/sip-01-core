@@ -18,6 +18,9 @@
 export * from './protocol/webIndex';
 export * from './protocol/indexerIdentity';
 
+/* NIP adapters — optional, isolated event-family parsers */
+export * from './discovery/nip35';
+
 /* ------------------------------------------------------------------ */
 /* Federation — shared 0xsearchstr:* contract (frozen namespaces)      */
 /* ------------------------------------------------------------------ */

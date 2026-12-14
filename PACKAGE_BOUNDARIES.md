@@ -27,6 +27,20 @@ public API of every layer below is exported from the library entry point
 | Must NOT depend on | **any `@/` application import** (lint-enforced) |
 | Stability | **protocol-critical** |
 
+## `src/discovery/` — optional companion capability profile
+
+`src/discovery/capability.ts` implements the SIP-01 companion kind 39698 profile. It is intentionally separate from the byte-critical web-observation protocol.
+
+| | |
+|---|---|
+| Contents | kind-39698 capability event builder/parser, role/protocol/price vocabularies, query parsing and matching, capability pointers |
+| Public API | `CAPABILITY_KIND`, `CAPABILITY_SCHEMA`, `HANDLER_KIND`, `buildCapabilityEvent`, `parseCapabilityEvent`, `withdrawnEvent`, `capabilityPointers`, `matches`, role/protocol/price types and validators |
+| May depend on | Nostr event primitives and local discovery helpers; the profile may refer to kind-39697 observations through an optional NIP-01 `a` coordinate |
+| Must NOT do | Change kind-39697 `d`/`u`/`x` derivation, schema versioning, required fields or byte-compatible behavior; treat a capability listing as invocation permission |
+| Stability | Companion profile; versioned independently from SIP-01's web-index schema |
+
+NIP-35 kind 2003 and NIP-89 kinds 31990/31989 are separate event families, not part of this module. If support is added, implement them as isolated adapters with their own conformance tests. See [event boundaries](docs/reference/EVENT-BOUNDARIES.md) and [capability discovery](docs/guides/capability-discovery.md).
+
 ## Federation layer — shared `0xsearchstr:*` contract
 
 `src/federation/{searchIndex,communityIndex,keywordStakes,termSignals}.ts`

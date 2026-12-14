@@ -18,6 +18,7 @@
 
 * [API reference](reference/api.md)
 * [Protocol conformance](reference/protocol-conformance.md)
+* [Nostr event boundaries](reference/EVENT-BOUNDARIES.md)
 * [Versioning](reference/versioning.md)
 * [Security and privacy](reference/security.md)
 * [SIP-01 specification (vendored v1.3)](SIP-01.md)

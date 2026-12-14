@@ -34,7 +34,6 @@ application can build on.
 
 ```
 src/protocol/    SIP-01 reference implementation (byte-critical, spec-pinned)
-src/discovery/  optional companion capability profile (kind 39698)
 src/federation/  shared 0xsearchstr:* event contracts (frozen namespaces)
 src/lib/         core contracts + relay/proxy machinery (config seams)
 src/engine/      providers + query/rank stack + votes + moderation + hooks
@@ -87,7 +86,6 @@ Everything is exported from the package root (`src/index.ts`):
 - **Protocol** — `WEB_INDEX_KIND`, `normalizeIndexUrl`, `documentId`,
   `contentHash`, `buildIndexEvent`, `parseIndexEvent`, `verifyObservation`,
   `getIndexerIdentity` & friends (`src/protocol/`).
-- **Discovery** — the optional kind-39698 companion profile (`CAPABILITY_KIND`, `buildCapabilityEvent`, `parseCapabilityEvent`, role/protocol/price contracts) in `src/discovery/`; separate from the kind-39697 protocol layer.
 - **Federation** — builders/parsers + namespace constants for the shared
   legacy cache, community submissions, keyword stakes, and term signals
   (`src/federation/`). Namespaces are frozen: renaming forks the network.
@@ -174,8 +172,6 @@ Protocol compatibility always takes priority over software architecture: the
 core can ship fixes and features while the wire format stays frozen.
 
 
-## Capability discovery and event boundaries
+## Capability discovery
 
-Kind 39697 remains the SIP-01 web-observation contract. The optional kind-39698 companion profile is implemented separately in `src/discovery/`; it does not change the web-index wire schema. The boundary map documents how this library relates to NIP-35 kind 2003 and NIP-89 kinds 31990/31989 without redefining them: [`docs/reference/EVENT-BOUNDARIES.md`](docs/reference/EVENT-BOUNDARIES.md).
-
-The capability profile and its role/protocol vocabulary are described in [`docs/guides/capability-discovery.md`](docs/guides/capability-discovery.md).
+Kind 39697 is unchanged. Optional `role` and `proto` tags, plus `suggestCapabilities` for the AI layer, are described in [`docs/guides/capability-discovery.md`](docs/guides/capability-discovery.md).

@@ -17,6 +17,20 @@ Therefore kind 39698 remains a **draft, unregistered companion allocation** in t
 
 If a later NIP claims 39698, stop publishing it and move. Do not squat silently.
 
+## Related event families
+
+Kind 39698 is one part of Orbstr's discovery composition, not a replacement for existing Nostr formats:
+
+| Kind | Existing contract | Correct use |
+|---|---|---|
+| 2003 | [NIP-35](https://github.com/nostr-protocol/nips/blob/master/35.md) torrent listing | Orbstr may consume it for torrent-distributed model or dataset artifacts. It is a general torrent listing format, not an AI-specific event. |
+| 39697 | SIP-01 web observation | Index public web documents. Do not put capability manifests or artifact payloads into this event. |
+| 39698 | This companion profile | Announce provider capabilities and public service metadata. |
+| 31990 | [NIP-89](https://github.com/nostr-protocol/nips/blob/master/89.md) handler information | Describe an application handler for supported Nostr event kinds (`k` tags). It is not a general agent manifest. |
+| 31989 | [NIP-89](https://github.com/nostr-protocol/nips/blob/master/89.md) handler recommendation | Express a user's handler preference. It is not a capability claim or trust verdict. |
+
+Keep each source kind and its validation rules intact. A model file listed by NIP-35 and a model endpoint announced by kind 39698 are different resources, even when an application relates them. Kind 39698 may point to a relevant NIP-89 handler using a standard NIP-01 `a` coordinate, but that pointer does not merge the schemas.
+
 ## Role and capability semantics
 
 The kind-39698 role is a stable provider class, not a profession, trust tier or

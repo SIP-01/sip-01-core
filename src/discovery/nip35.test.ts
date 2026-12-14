@@ -55,6 +55,59 @@ describe("NIP-35 kind 2003 adapter", () => {
     expect(torrent?.trackers).toEqual(["udp://tracker.example.org:1337/announce", "https://tracker.example.org/announce"]);
   });
 
+  it("accepts long NIP-35 descriptions without confusing them with malformed metadata", () => {
+    const longDescription = "NFO and dataset documentation ".repeat(500);
+    const torrent = parseNip35Torrent({ ...validEvent, content: longDescription });
+    expect(torrent?.description).toBe(longDescription);
+    expect(torrent?.magnetUri).toContain("xt=urn:btih:");
+  });
+
+  it("accepts valid listings with more than 2,000 file tags while bounding displayed files", () => {
+    const fileTags = Array.from({ length: 2_100 }, (_, index) => ["file", `part-${index}.bin`, "1"]);
+    const torrent = parseNip35Torrent({
+      ...validEvent,
+      tags: [...validEvent.tags.filter(([name]) => name !== "file"), ...fileTags],
+    });
+    expect(torrent?.files).toHaveLength(500);
+    expect(torrent?.magnetUri).toContain("xt=urn:btih:");
+  });
+
+  it("accepts public WebSocket tracker schemes and canonicalizes surrounding whitespace", () => {
+    const torrent = parseNip35Torrent({
+      ...validEvent,
+      tags: [
+        ...validEvent.tags.filter(([name]) => name !== "tracker"),
+        ["tracker", "  wss://tracker.example.org/announce  "],
+        ["tracker", "ws://tracker.example.org:8080/announce"],
+      ],
+    });
+    expect(torrent?.trackers).toEqual([
+      "wss://tracker.example.org/announce",
+      "ws://tracker.example.org:8080/announce",
+    ]);
+    expect(torrent?.magnetUri).toContain("tr=wss%3A%2F%2Ftracker.example.org%2Fannounce");
+  });
+
+  it("rejects malformed UTF-16 in title without throwing", () => {
+    const malformedTitle = "bad-" + String.fromCharCode(0xd800);
+    expect(() => parseNip35Torrent({
+      ...validEvent,
+      tags: validEvent.tags.map((tag) => tag[0] === "title" ? ["title", malformedTitle] : tag),
+    })).not.toThrow();
+    expect(parseNip35Torrent({
+      ...validEvent,
+      tags: validEvent.tags.map((tag) => tag[0] === "title" ? ["title", malformedTitle] : tag),
+    })).toBeNull();
+  });
+
+  it("rejects malformed UTF-16 in tracker URLs without throwing", () => {
+    const malformedTracker = "https://tracker.example.org/" + String.fromCharCode(0xd800);
+    expect(() => parseNip35Torrent({
+      ...validEvent,
+      tags: [...validEvent.tags, ["tracker", malformedTracker]],
+    })).not.toThrow();
+  });
+
   it("does not invent file size or trackers when they are absent", () => {
     const torrent = parseNip35Torrent({
       ...validEvent,

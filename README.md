@@ -34,6 +34,7 @@ application can build on.
 
 ```
 src/protocol/    SIP-01 reference implementation (byte-critical, spec-pinned)
+src/discovery/  optional companion capability profile (kind 39698)
 src/federation/  shared 0xsearchstr:* event contracts (frozen namespaces)
 src/lib/         core contracts + relay/proxy machinery (config seams)
 src/engine/      providers + query/rank stack + votes + moderation + hooks
@@ -172,6 +173,8 @@ Protocol compatibility always takes priority over software architecture: the
 core can ship fixes and features while the wire format stays frozen.
 
 
-## Capability discovery
+## Capability discovery and event boundaries
 
-Kind 39697 is unchanged. Optional `role` and `proto` tags, plus `suggestCapabilities` for the AI layer, are described in [`docs/guides/capability-discovery.md`](docs/guides/capability-discovery.md).
+Kind 39697 remains the SIP-01 web-observation contract. The optional kind-39698 companion profile is implemented separately in `src/discovery/`; it does not change the web-index wire schema. The boundary map documents how this library relates to NIP-35 kind 2003 and NIP-89 kinds 31990/31989 without redefining them: [`docs/reference/EVENT-BOUNDARIES.md`](docs/reference/EVENT-BOUNDARIES.md).
+
+The capability profile and its role/protocol vocabulary are described in [`docs/guides/capability-discovery.md`](docs/guides/capability-discovery.md).

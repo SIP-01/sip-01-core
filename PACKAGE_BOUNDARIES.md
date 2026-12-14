@@ -27,20 +27,6 @@ public API of every layer below is exported from the library entry point
 | Must NOT depend on | **any `@/` application import** (lint-enforced) |
 | Stability | **protocol-critical** |
 
-## `src/discovery/` — optional event-family adapters
-
-`src/discovery/capability.ts` implements the SIP-01 companion kind 39698 profile. `src/discovery/nip35.ts` structurally parses optional NIP-35 kind-2003 torrent listings and constructs user-openable magnet URIs. Both are intentionally separate from the byte-critical web-observation protocol.
-
-| | |
-|---|---|
-| Contents | kind-39698 capability event builder/parser, role/protocol/price vocabularies, query parsing and matching, capability pointers; NIP-35 kind-2003 parser, file/category/external-ID metadata and magnet construction |
-| Public API | `CAPABILITY_KIND`, `CAPABILITY_SCHEMA`, `HANDLER_KIND`, `buildCapabilityEvent`, `parseCapabilityEvent`, `withdrawnEvent`, `capabilityPointers`, `matches`, role/protocol/price types and validators; `NIP35_KIND`, `parseNip35Torrent`, `Nip35Torrent`, `Nip35File` |
-| May depend on | Nostr event primitives and local discovery helpers; the profile may refer to kind-39697 observations through an optional NIP-01 `a` coordinate |
-| Must NOT do | Change kind-39697 `d`/`u`/`x` derivation, schema versioning, required fields or byte-compatible behavior; treat a capability listing as invocation permission |
-| Stability | Companion profile; versioned independently from SIP-01's web-index schema |
-
-NIP-35 kind 2003 is supported by the isolated, structural `nip35.ts` adapter; the caller remains responsible for Nostr signature verification and any policy decisions. NIP-89 kinds 31990/31989 remain separate event families and must be implemented as independent adapters if needed. No adapter may alter the kind-39697 wire contract. See [event boundaries](docs/reference/EVENT-BOUNDARIES.md) and [capability discovery](docs/guides/capability-discovery.md).
-
 ## Federation layer — shared `0xsearchstr:*` contract
 
 `src/federation/{searchIndex,communityIndex,keywordStakes,termSignals}.ts`

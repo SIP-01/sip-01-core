@@ -8,7 +8,7 @@ This library implements SIP-01 and may provide adapters for adjacent Nostr event
 |---|---|---|---|
 | **2003** | [NIP-35](https://github.com/nostr-protocol/nips/blob/master/35.md) | Torrent listing metadata and magnet-construction inputs. | Treat as a NIP-35 artifact listing. An application such as Orbstr may use it for torrent-distributed models and datasets, but kind 2003 is not AI-specific. |
 | **39697** | [SIP-01](https://github.com/SIP-01/SIP-01/blob/main/public/spec/SIP-01.md) | Signed web-index observation. | Protocol-critical implementation in `src/protocol/`. Preserve byte compatibility for `d`, `u`, `x` and schema `v: "1"`. |
-| **39698** | [SIP-01 companion capability profile](./capability-discovery.md) | Addressable provider capability announcement. | Optional discovery adapter in `src/discovery/`. It is not kind 39697 and is not an accepted NIP. |
+| **39698** | [SIP-01 companion capability profile](../guides/capability-discovery.md) | Addressable provider capability announcement. | Optional discovery adapter in `src/discovery/`. It is not kind 39697 and is not an accepted NIP. |
 | **31990** | [NIP-89](https://github.com/nostr-protocol/nips/blob/master/89.md) | Addressable application-handler information for supported Nostr event kinds. | If implemented, parse as NIP-89 handler metadata; `k` describes handled Nostr kinds. Do not treat it as a generic agent manifest. |
 | **31989** | [NIP-89](https://github.com/nostr-protocol/nips/blob/master/89.md) | User recommendation of a handler. | If implemented, preserve it as a recommendation signal, not capability data or trust proof. |
 

@@ -87,6 +87,7 @@ Everything is exported from the package root (`src/index.ts`):
 - **Protocol** — `WEB_INDEX_KIND`, `normalizeIndexUrl`, `documentId`,
   `contentHash`, `buildIndexEvent`, `parseIndexEvent`, `verifyObservation`,
   `getIndexerIdentity` & friends (`src/protocol/`).
+- **Discovery** — the optional kind-39698 companion profile (`CAPABILITY_KIND`, `buildCapabilityEvent`, `parseCapabilityEvent`, role/protocol/price contracts) in `src/discovery/`; separate from the kind-39697 protocol layer.
 - **Federation** — builders/parsers + namespace constants for the shared
   legacy cache, community submissions, keyword stakes, and term signals
   (`src/federation/`). Namespaces are frozen: renaming forks the network.

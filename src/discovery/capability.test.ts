@@ -68,7 +68,7 @@ describe("NIP-40 capability expiration", () => {
     name: "Temporary",
     summary: "Short-lived test provider",
     role: "tool" as const,
-    protocols: ["mcp" as "mcp"],
+    protocols: ["mcp" as const],
     capabilities: ["test"],
     price: "free" as const,
   };

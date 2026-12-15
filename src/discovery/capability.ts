@@ -145,8 +145,10 @@ export function buildCapabilityEvent(input: CapabilityInput, now = Math.floor(Da
   const summary = input.summary.trim().slice(0, 240);
   if (!ID_RE.test(id) || !name || !summary) return null;
   if (!isRole(input.role) || !isPrice(input.price)) return null;
-  const protocols = input.protocols.filter(isProto);
+  const protocols = [...new Set(input.protocols.filter(isProto))];
   if (protocols.length === 0) return null;
+  if (input.expiration !== undefined &&
+      (!Number.isSafeInteger(input.expiration) || input.expiration <= now)) return null;
   if (input.endpoint && !endpointAllowed(input.endpoint)) return null;
   if (input.homepage && !endpointAllowed(input.homepage)) return null;
   if (input.nip89 && !/^\d+:[0-9a-f]{64}:[a-zA-Z0-9_-]+$/.test(input.nip89)) return null;
@@ -166,8 +168,8 @@ export function buildCapabilityEvent(input: CapabilityInput, now = Math.floor(Da
   if (input.endpoint) tags.push(["endpoint", input.endpoint]);
   if (input.homepage) tags.push(["r", input.homepage]);
   if (input.nip89) tags.push(["a", input.nip89]);
-  if (input.expiration && Number.isFinite(input.expiration)) {
-    tags.push(["expiration", String(Math.floor(input.expiration))]);
+  if (input.expiration !== undefined) {
+    tags.push(["expiration", String(input.expiration)]);
   }
   tags.push(["alt", `Capability: ${name}`]);
 
@@ -242,7 +244,16 @@ export function parseCapabilityEvent(
   const homepage = tagValues(event.tags, "r")[0];
   if (endpoint && !endpointAllowed(endpoint)) return null;
   if (homepage && !endpointAllowed(homepage)) return null;
-  const expiration = Number(tagValues(event.tags, "expiration")[0]);
+  const expirationTags = tagValues(event.tags, "expiration");
+  if (expirationTags.length > 1) return null;
+  let expiration: number | undefined;
+  if (expirationTags.length === 1) {
+    const rawExpiration = expirationTags[0];
+    if (!/^[0-9]+$/.test(rawExpiration)) return null;
+    const parsedExpiration = Number(rawExpiration);
+    if (!Number.isSafeInteger(parsedExpiration) || parsedExpiration <= 0) return null;
+    expiration = parsedExpiration;
+  }
   return {
     id,
     name: name.slice(0, 80),
@@ -256,7 +267,7 @@ export function parseCapabilityEvent(
     price,
     priceNote: typeof parsed.priceNote === "string" ? parsed.priceNote.slice(0, 240) : undefined,
     nip89: tagValues(event.tags, "a").find((value) => value.startsWith("31990:")),
-    expiration: Number.isFinite(expiration) ? expiration : undefined,
+    expiration,
     status: "active",
     pubkey: event.pubkey,
     createdAt: event.created_at,
@@ -269,8 +280,15 @@ export function listingKey(item: Pick<Capability, "pubkey" | "id">): string {
   return `${item.pubkey}:${item.id}`;
 }
 
-export function matches(item: Capability, query: QueryParts): boolean {
+export function matches(
+  item: Capability,
+  query: QueryParts,
+  now = Math.floor(Date.now() / 1000),
+): boolean {
   if (item.status !== "active") return false;
+  // NIP-40 expiry is a hard discovery boundary: expired capabilities must
+  // not appear in suggestions even if relays retain the addressable event.
+  if (item.expiration !== undefined && item.expiration <= now) return false;
   if (query.role && item.role !== query.role) return false;
   if (query.proto && !item.protocols.includes(query.proto)) return false;
   if (query.price && item.price !== query.price) return false;

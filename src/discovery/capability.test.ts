@@ -9,7 +9,7 @@ describe("kind 39698 capability announcements", () => {
       name: "Echo",
       summary: "Returns text",
       role: "tool",
-      protocols: ["mcp"],
+      protocols: ["mcp" as const],
       capabilities: ["echo", "text"],
       price: "free",
       endpoint: "https://example.com/mcp",
